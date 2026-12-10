@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+<!-- Doomsday Timer | גרסה 1.1.0 | חלונית התקנה -->
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d08">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Doomsday Timer">
@@ -304,6 +305,52 @@ if ("serviceWorker" in navigator) {
     toast.textContent="באייפון: לחץ על כפתור השיתוף (⬆︎) ואז \"הוסף למסך הבית\"";
     toast.classList.add("show"); setTimeout(function(){ toast.classList.remove("show"); }, 6000);
   });
+})();
+</script>
+<script>
+/* חלונית התקנה (PWA) בסגנון כרום: מוצגת בכניסה 1, 4, 8, 12, 16... (פעם אחת לכל כניסה) */
+(function(){
+ try{
+  var ss=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
+  var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+  var track=function(n){};
+  var opens;
+  if(!ss('pwa_c')){opens=(Number(ls('pwa_opens'))||0)+1;ls('pwa_opens',String(opens));ss('pwa_c',String(opens))}
+  else opens=Number(ss('pwa_c'))||1;
+  var test=/[?&]pwa=test/.test(location.search);
+  var due=test||opens===1||opens%4===0;
+  var standalone=function(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+  if(standalone())return;
+  var counted=false,installed=function(){if(!counted){counted=true;track('app_installed')}};
+  var ua=navigator.userAgent||'';
+  var ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var saved=null,card=null,t0=Date.now();
+  var st=document.createElement('style');
+  st.textContent='@keyframes pwaDown{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}#pwaCard{position:fixed;top:8px;left:10px;right:10px;max-width:480px;margin:0 auto;z-index:50;background:#f4f7fc;color:#1f1f1f;border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.28);display:flex;align-items:center;gap:12px;padding:12px 14px;direction:rtl;font-family:inherit;animation:pwaDown .35s ease-out}#pwaCard img{width:46px;height:46px;border-radius:12px;flex:none}#pwaCard .tx{flex:1;min-width:0}#pwaCard .tt{font-size:18px;font-weight:700;line-height:1.3}#pwaCard .ad{font-size:13px;color:#6b7280;line-height:1.4;margin-top:2px;word-break:break-word}#pwaCard .ad.ltr{direction:ltr;text-align:right}#pwaCard button{all:unset;box-sizing:border-box;cursor:pointer;font-family:inherit;flex:none;position:static;display:inline-block;text-align:center}#pwaCard .go{color:#00668a;font-size:17px;font-weight:700;padding:10px 8px}#pwaCard .x{color:#555;font-size:20px;padding:8px 10px;line-height:1}';
+  document.head.appendChild(st);
+  function remove(){if(card){card.remove();card=null}}
+  function show(){
+   if(card||!due||standalone()||(!test&&ss('pwa_closed')==='1'))return;
+   if(!ios&&!saved&&!test)return;
+   card=document.createElement('div');card.id='pwaCard';
+   card.innerHTML='<img src="'+((document.querySelector('img.logo')&&document.querySelector('img.logo').src)||'icon-192.png')+'" alt=""><div class="tx"><div class="tt">התקנת Doomsday Timer</div><div class="ad ltr" id="pwaAd">'+location.host+'</div></div><button class="go" id="pwaGo">'+(ios?'איך?':'התקן')+'</button><button class="x" id="pwaX" aria-label="סגור">✕</button>';
+   document.body.appendChild(card);
+   if(!ss('pwa_seen')){ss('pwa_seen','1');track('install_shown')}
+   document.getElementById('pwaX').onclick=function(){ss('pwa_closed','1');remove()};
+   document.getElementById('pwaGo').onclick=async function(){
+    track('install_click');
+    if(ios){var ad=document.getElementById('pwaAd');ad.className='ad';ad.innerHTML='לחץ על כפתור השיתוף <b>⬆️</b> ואז על <b>"הוסף למסך הבית"</b>';this.style.display='none';return}
+    if(!saved){var a=document.getElementById('pwaAd');a.className='ad';a.textContent='כרום לא מציע התקנה כרגע. ייתכן שהאפליקציה כבר מותקנת, או שהדפדפן לא תומך.';this.style.display='none';return}
+    try{saved.prompt();var c=await saved.userChoice;if(c&&c.outcome==='accepted')installed()}catch(e){}
+    saved=null;remove();
+   };
+  }
+  function later(){setTimeout(show,Math.max(0,3000-(Date.now()-t0)))}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();saved=e;later()});
+  window.addEventListener('appinstalled',function(){installed();saved=null;remove()});
+  if(ios)later();
+  if(test)setTimeout(show,8000);
+ }catch(e){}
 })();
 </script>
 </body>
