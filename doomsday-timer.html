@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Doomsday Timer | גרסה 1.1.0 | חלונית התקנה -->
+<!-- Doomsday Timer | גרסה 1.0.1 | חלונית התקנה -->
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -108,6 +108,11 @@
     background:linear-gradient(180deg,#2a2519,#14110a);border:1.5px solid #c9a02a;border-radius:99px;
     padding:1.2cqw 3.4cqw;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.6),0 0 2.4cqw rgba(63,224,122,.25)}
   .install.show{display:block}
+  .refresh{position:absolute;top:1.3%;left:3%;z-index:5;cursor:pointer;font:inherit;font-size:3.3cqw;font-weight:700;color:#f6e7a3;
+    background:linear-gradient(180deg,#2a2519,#14110a);border:1.5px solid #c9a02a;border-radius:99px;
+    padding:1.2cqw 3.4cqw;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.6)}
+  .refresh:active{filter:brightness(1.4)}
+  .ver{left:50%;top:98.2%;font-size:2.8cqw;color:rgba(239,232,207,.62);text-shadow:0 .06em .12em rgba(0,0,0,.9);pointer-events:none}
   .toast{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:6;display:none;width:82%;
     text-align:center;font-size:3.7cqw;line-height:1.5;color:#efe8cf;background:rgba(6,8,5,.94);
     border:1px solid rgba(226,194,90,.6);border-radius:2cqw;padding:3cqw}
@@ -162,6 +167,8 @@
 
   <div class="abs msg" id="stageMsg"></div>
   <div class="track"><i id="barFill"></i></div>
+  <button class="refresh" id="refreshBtn" type="button" aria-label="רענון">🔄 רענן</button>
+  <div class="abs ver" id="verTxt"></div>
   <div class="abs note" id="barNote"></div>
 
   <button class="gear" id="toggle" aria-label="שנה תאריך יעד"></button>
@@ -281,7 +288,7 @@
 
 <script>
 /* PWA: register the service worker (needs https:// or localhost) */
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && !/claudeusercontent|claude\.ai/.test(location.hostname)) {
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("sw.js").catch(function (err) {
       console.warn("Service worker registration failed:", err);
@@ -351,6 +358,20 @@ if ("serviceWorker" in navigator) {
   if(ios)later();
   if(test)setTimeout(show,8000);
  }catch(e){}
+})();
+</script>
+<script>
+/* גרסה + כפתור רענון (באפליקציה המותקנת אי אפשר למשוך כדי לרענן) */
+window.APP_VER="1.0.1";
+(function(){
+ try{document.getElementById("verTxt").textContent="גרסה "+window.APP_VER}catch(e){}
+ var b=document.getElementById("refreshBtn");if(!b)return;
+ b.addEventListener("click",async function(){
+  b.textContent="⏳ מרענן…";
+  try{if("serviceWorker" in navigator){var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}}catch(e){}
+  try{if(window.caches){var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k)}))}}catch(e){}
+  var u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.toString());
+ });
 })();
 </script>
 </body>
